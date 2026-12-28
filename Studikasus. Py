@@ -1,0 +1,42 @@
+import networkx as nx
+import matplotlib.pyplot as plt
+
+# 1. Membuat graf dan menambahkan edge berbobot (jarak dalam km)
+G = nx.Graph()
+edges = [("A", "B", 2), ("B", "C", 3), ("C", "D", 4), ("D", "A", 5)]
+for u, v, w in edges:
+    G.add_edge(u, v, weight=w)
+
+# 2. Menentukan posisi simpul (membentuk persegi)
+pos = {"A": (0, 1), "B": (1, 1), "C": (1, 0), "D": (0, 0)}
+
+# 3. Mencari jalur terpendek dari A ke C secara otomatis
+sp = nx.shortest_path(G, source="A", target="C", weight="weight")
+total = nx.shortest_path_length(G, source="A", target="C", weight="weight")
+print("Jalur terpendek:", " -> ".join(sp))
+print("Total jarak:", total, "km")
+
+# 4. Mengambil pasangan simpul yang dilewati jalur terpendek
+path_edges = list(zip(sp[:-1], sp[1:]))
+
+# 5. Memberi warna: merah untuk jalur terpendek, abu-abu untuk lainnya
+edge_colors = [
+    "red" if (u, v) in path_edges or (v, u) in path_edges else "gray"
+    for u, v in G.edges()
+]
+
+# 6. Menggambar graf beserta bobot edge
+nx.draw(
+    G,
+    pos,
+    edge_color=edge_colors,
+    width=3,
+    with_labels=True,
+    node_color="lightblue",
+    node_size=1000
+)
+labels = nx.get_edge_attributes(G, "weight")
+nx.draw_networkx_edge_labels(G, pos, edge_labels=labels)
+
+plt.title(f"Rute Terpendek: {' -> '.join(sp)} ({total} km)")
+plt.show()
